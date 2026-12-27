@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>CaptionFit 工作台原型</title>
+    <style>
+      :root {
+        --bg: #0d1210;
+        --panel: #151c18;
+        --panel2: #111713;
+        --line: #2b3830;
+        --line2: #39483e;
+        --text: #f0efe3;
+        --muted: #92a096;
+        --lime: #d7f26a;
+        --orange: #ff8f66;
+        --cream: #f5f0df;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1600px;
+        height: 1000px;
+        overflow: hidden;
+      }
+      body {
+        padding: 36px 56px 30px;
+        color: var(--text);
+        font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+        background:
+          radial-gradient(circle at 82% 0%, rgba(215, 242, 106, 0.15), transparent 32%),
+          linear-gradient(rgba(215, 242, 106, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(215, 242, 106, 0.035) 1px, transparent 1px),
+          var(--bg);
+        background-size:
+          auto,
+          32px 32px,
+          32px 32px,
+          auto;
+      }
+      header {
+        height: 84px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+      .eyebrow {
+        color: var(--lime);
+        font: 800 11px/1.4 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.17em;
+        margin-bottom: 8px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 34px;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+        font-weight: 900;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--lime);
+      }
+      .meta {
+        display: flex;
+        gap: 8px;
+        padding-top: 5px;
+      }
+      .meta span {
+        border: 1px solid var(--line2);
+        border-radius: 999px;
+        padding: 7px 11px;
+        font: 700 10px/1 ui-monospace, Consolas, monospace;
+        color: #c3cec4;
+        background: rgba(21, 28, 24, 0.8);
+      }
+      .browser {
+        height: 720px;
+        border: 1.5px solid #425247;
+        border-radius: 16px;
+        overflow: hidden;
+        background: var(--panel2);
+        box-shadow: 0 26px 70px rgba(0, 0, 0, 0.42);
+      }
+      .chrome {
+        height: 32px;
+        border-bottom: 1px solid #29352e;
+        background: #18201b;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0 14px;
+        color: #85948a;
+        font: 600 9px/1 ui-monospace, Consolas, monospace;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #49584e;
+      }
+      .dot:first-child {
+        background: #d7f26a;
+      }
+      .chrome span {
+        margin-left: 7px;
+      }
+      .app {
+        padding: 0 22px 18px;
+      }
+      .appbar {
+        height: 47px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #253129;
+        margin-bottom: 14px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+      .brand i {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: var(--lime);
+        color: #172018;
+        font-style: normal;
+        display: grid;
+        place-items: center;
+        font: 900 9px/1 ui-monospace, Consolas, monospace;
+      }
+      .brand small {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--muted);
+        margin-left: 2px;
+      }
+      .appnav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .appnav span {
+        padding: 5px 8px;
+        border-radius: 6px;
+      }
+      .appnav .active {
+        color: var(--text);
+        background: #202a23;
+      }
+      .appnav .local {
+        color: #172018;
+        background: var(--lime);
+        font-weight: 800;
+      }
+      .hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px;
+        margin-bottom: 15px;
+      }
+      .hero h2 {
+        margin: 0 0 6px;
+        font-size: 26px;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        font-weight: 900;
+      }
+      .hero h2 em {
+        font-style: normal;
+        color: var(--lime);
+      }
+      .hero p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .stats {
+        display: flex;
+        gap: 7px;
+      }
+      .stat {
+        width: 104px;
+        border: 1px solid #314038;
+        border-radius: 9px;
+        background: #121914;
+        padding: 8px 10px;
+      }
+      .stat small {
+        display: block;
+        color: #7d8d82;
+        font-size: 8.5px;
+        margin-bottom: 3px;
+      }
+      .stat b {
+        font: 800 17px/1 ui-monospace, Consolas, monospace;
+        color: var(--lime);
+      }
+      .stat b.normal {
+        color: var(--cream);
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: 0.84fr 1.16fr;
+        gap: 12px;
+        height: 455px;
+      }
+      .left {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 0;
+      }
+      .panel {
+        border: 1px solid #2d3a32;
+        border-radius: 11px;
+        background: #141b17;
+        padding: 11px 12px;
+        min-height: 0;
+      }
+      .script {
+        height: 252px;
+        display: flex;
+        flex-direction: column;
+      }
+      .params {
+        flex: 1;
+      }
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .panel-title {
+        font: 800 9px/1 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.1em;
+        color: #b8c5ba;
+      }
+      .panel-title b {
+        color: var(--lime);
+        margin-right: 5px;
+      }
+      .mini-actions {
+        display: flex;
+        gap: 5px;
+      }
+      .mini-actions span {
+        border: 1px solid #33433a;
+        border-radius: 5px;
+        padding: 4px 7px;
+        color: #a6b4a9;
+        font-size: 8.5px;
+      }
+      .textarea {
+        flex: 1;
+        border: 1px dashed #3d4f44;
+        border-radius: 8px;
+        background: #0f1511;
+        padding: 9px 10px;
+        color: #cdd7ce;
+        font-size: 10px;
+        line-height: 1.75;
+        overflow: hidden;
+      }
+      .textarea .dim {
+        color: #7f8f83;
+      }
+      .param-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 7px;
+      }
+      .field {
+        border: 1px dashed #34453b;
+        border-radius: 7px;
+        padding: 6px 8px;
+        background: #101611;
+      }
+      .field small {
+        display: block;
+        color: #7f9084;
+        font-size: 8px;
+        margin-bottom: 4px;
+      }
+      .field b {
+        font: 700 11px/1 ui-monospace, Consolas, monospace;
+        color: var(--cream);
+      }
+      .field b span {
+        color: #77877c;
+        font-size: 8px;
+        font-weight: 500;
+        margin-left: 3px;
+      }
+      .result {
+        display: flex;
+        flex-direction: column;
+      }
+      .tabs {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .tab {
+        padding: 6px 9px;
+        border-radius: 6px;
+        font-size: 9px;
+        color: #8e9c91;
+        border: 1px solid transparent;
+      }
+      .tab.active {
+        color: var(--text);
+        border-color: #3b4d41;
+        background: #1e2922;
+      }
+      .export-actions {
+        display: flex;
+        gap: 5px;
+      }
+      .export-actions span {
+        border: 1px solid #3a4c40;
+        border-radius: 5px;
+        padding: 5px 7px;
+        font-size: 8.5px;
+        color: #c7d3c9;
+      }
+      .export-actions span:first-child {
+        background: var(--lime);
+        border-color: var(--lime);
+        color: #172018;
+        font-weight: 800;
+      }
+      .risk-ok {
+        border: 1px solid #3c4e33;
+        background: rgba(215, 242, 106, 0.08);
+        color: #d6e7a0;
+        border-radius: 7px;
+        padding: 6px 9px;
+        font-size: 9px;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .risk-ok span {
+        font-family: ui-monospace, Consolas, monospace;
+        color: var(--lime);
+      }
+      .cues {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        flex: 1;
+      }
+      .cue {
+        border: 1px solid #2e3d34;
+        background: #101712;
+        border-radius: 8px;
+        padding: 7px 10px;
+        display: grid;
+        grid-template-columns: 30px 92px 1fr 58px;
+        align-items: center;
+        gap: 8px;
+      }
+      .cue .idx {
+        font: 800 12px/1 ui-monospace, Consolas, monospace;
+        color: #647569;
+      }
+      .cue .time {
+        font: 700 9px/1.45 ui-monospace, Consolas, monospace;
+        color: var(--lime);
+      }
+      .cue .time small {
+        display: block;
+        color: #738478;
+        font-size: 8px;
+      }
+      .cue .lines {
+        font-size: 10.5px;
+        line-height: 1.5;
+        color: #e7e9dd;
+      }
+      .cue .badge {
+        justify-self: end;
+        border: 1px solid #394b40;
+        border-radius: 999px;
+        padding: 4px 6px;
+        font: 700 8px/1 ui-monospace, Consolas, monospace;
+        color: #aebcb1;
+        white-space: nowrap;
+      }
+      .cue.warning {
+        border-color: #a1674e;
+        background: #1e1611;
+      }
+      .cue.warning .badge {
+        border-color: #a1674e;
+        color: var(--orange);
+      }
+      .cue.hidden {
+        opacity: 0.48;
+      }
+      .annotations {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .anno {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        border: 1px solid #2e3c33;
+        background: rgba(21, 28, 24, 0.74);
+        border-radius: 9px;
+        padding: 9px 11px;
+        color: #aebbb0;
+        font-size: 10.5px;
+      }
+      .anno b {
+        flex: 0 0 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--lime);
+        color: #172018;
+        font: 900 10px/1 ui-monospace, Consolas, monospace;
+      }
+      .anno span strong {
+        color: var(--text);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <div class="eyebrow">CAPTIONFIT / PROTOTYPE · DESKTOP WORKBENCH</div>
+        <h1>先验证流程，再打磨像素：<em>写稿 → 调参 → 预检 / 导出</em></h1>
+      </div>
+      <div class="meta">
+        <span>TARGET 1440×900</span>
+        <span>BREAKPOINT 1024px</span>
+        <span>MOBILE 390px</span>
+      </div>
+    </header>
+
+    <section class="browser">
+      <div class="chrome">
+        <i class="dot"></i><i class="dot"></i><i class="dot"></i>
+        <span>CaptionFit 字幕折行台 / local workbench</span>
+      </div>
+      <div class="app">
+        <div class="appbar">
+          <div class="brand">
+            <i>CF</i> CaptionFit <small>字幕折行台</small>
+          </div>
+          <div class="appnav">
+            <span class="active">工作台</span>
+            <span>口径说明</span>
+            <span>GitHub ↗</span>
+            <span class="local">● 本地处理 · 不上传</span>
+          </div>
+        </div>
+
+        <div class="hero">
+          <div>
+            <h2>把口播稿，切成<em>能直接进剪辑软件</em>的字幕。</h2>
+            <p>按语速、单行字数和单屏时长自动分句、折行、分配时间，导出 SRT / VTT。全程在浏览器本地完成。</p>
+          </div>
+          <div class="stats">
+            <div class="stat"><small>镜头数</small><b>06</b></div>
+            <div class="stat"><small>平均语速</small><b>4.2 字/秒</b></div>
+            <div class="stat"><small>结束时间</small><b class="normal">00:48.0</b></div>
+            <div class="stat"><small>风险项</small><b>0</b></div>
+          </div>
+        </div>
+
+        <div class="workspace">
+          <div class="left">
+            <div class="panel script">
+              <div class="panel-head">
+                <div class="panel-title"><b>01</b>口播稿</div>
+                <div class="mini-actions"><span>载入示例</span><span>导入 TXT</span><span>清空</span></div>
+              </div>
+              <div class="textarea">
+                如果你也做过口播视频，一定遇到过同一件麻烦事。稿子写得很顺，一进剪辑软件，却要一句一句断行、估时间、数字数。<br />
+                <span class="dim">字幕太长了，观众来不及读；太短了，画面又闪得人眼花。</span><br />
+                CaptionFit 想做的，就是把这段重复劳动收进一个轻量的工作台。粘贴你的口播稿，设定单行字数和语速上限……
+              </div>
+            </div>
+            <div class="panel params">
+              <div class="panel-head">
+                <div class="panel-title"><b>02</b>切分参数</div>
+                <div class="mini-actions"><span>恢复默认</span></div>
+              </div>
+              <div class="param-grid">
+                <div class="field"><small>音频总时长</small><b>48 <span>秒</span></b></div>
+                <div class="field"><small>单行上限</small><b>16 <span>字</span></b></div>
+                <div class="field"><small>每屏行数</small><b>2 <span>行</span></b></div>
+                <div class="field"><small>语速上限</small><b>7.5 <span>字/秒</span></b></div>
+                <div class="field"><small>单屏上限</small><b>8 <span>秒</span></b></div>
+                <div class="field"><small>段间停顿</small><b>80 <span>ms</span></b></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel result">
+            <div class="panel-head">
+              <div class="tabs">
+                <div class="panel-title" style="margin-right: 4px"><b>03</b>分镜预检</div>
+                <div class="tab active">分镜预览</div>
+                <div class="tab">SRT</div>
+                <div class="tab">VTT</div>
+              </div>
+              <div class="export-actions"><span>复制当前</span><span>↓ 下载</span></div>
+            </div>
+            <div class="risk-ok"><span>✓ 全部镜头通过清晰度与时长检查</span><span>0 warning</span></div>
+            <div class="cues">
+              <div class="cue">
+                <div class="idx">01</div>
+                <div class="time">00:00.0 → 00:00.7? <small>7.4s · 4.4 字/秒</small></div>
+                <div class="lines">如果你也做过口播视频，<br />一定遇到过同一件麻烦事。</div>
+                <div class="badge">4.4 cps</div>
+              </div>
+              <div class="cue">
+                <div class="idx">02</div>
+                <div class="time">00:07.5 → 00:14.7 <small>7.2s · 4.1 字/秒</small></div>
+                <div class="lines">稿子写得很顺，一进剪辑软件，<br />却要一句一句断行、估时间、数字数。</div>
+                <div class="badge">4.1 cps</div>
+              </div>
+              <div class="cue">
+                <div class="idx">03</div>
+                <div class="time">00:14.8 → 00:21.2 <small>6.4s · 4.2 字/秒</small></div>
+                <div class="lines">字幕太长了，观众来不及读；<br />太短了，画面又闪得人眼花。</div>
+                <div class="badge">4.2 cps</div>
+              </div>
+              <div class="cue hidden">
+                <div class="idx">04</div>
+                <div class="time">00:21.3 → 00:29.0 <small>7.7s · 4.3 字/秒</small></div>
+                <div class="lines">CaptionFit 想做的，就是把这段重复劳动<br />收进一个轻量的工作台。</div>
+                <div class="badge">4.3 cps</div>
+              </div>
+              <div class="cue warning">
+                <div class="idx">05</div>
+                <div class="time">00:29.1 → 00:38.4? <small>9.3s · 3.4 字/秒</small></div>
+                <div class="lines">粘贴你的口播稿，设定单行字数和语速上限，<br />剩下的交给切分规则。</div>
+                <div class="badge">⚠ 单屏偏长</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="annotations">
+      <div class="anno"><b>1</b><span><strong>输入区</strong>：示例 / TXT 导入 / 清空，失败保留原稿</span></div>
+      <div class="anno"><b>2</b><span><strong>参数区</strong>：六参数；边界在核心层统一夹取</span></div>
+      <div class="anno"><b>3</b><span><strong>结果区</strong>：预览 / SRT / VTT 标签，复制与下载同源</span></div>
+      <div class="anno"><b>4</b><span><strong>反馈态</strong>：风险有文字与定位，不只靠颜色；空态不伪装成功</span></div>
+    </div>
+  </body>
+</html>

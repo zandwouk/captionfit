@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>CaptionFit AI 原生工作流</title>
+    <style>
+      :root {
+        --paper: #f2eee2;
+        --ink: #17231d;
+        --muted: #5f6b62;
+        --line: #c9c4b4;
+        --lime: #c9e84f;
+        --dark: #17231d;
+        --orange: #e36b3d;
+        --blue: #3e6f88;
+        --green: #2f6b4f;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1600px;
+        height: 1000px;
+        overflow: hidden;
+      }
+      body {
+        background:
+          linear-gradient(rgba(23, 35, 29, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(23, 35, 29, 0.045) 1px, transparent 1px),
+          var(--paper);
+        background-size: 32px 32px;
+        color: var(--ink);
+        font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+        padding: 46px 56px 42px;
+        position: relative;
+      }
+      body::after {
+        content: '';
+        position: absolute;
+        right: -120px;
+        top: -150px;
+        width: 480px;
+        height: 480px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(201, 232, 79, 0.32), transparent 68%);
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        position: relative;
+        z-index: 1;
+        margin-bottom: 28px;
+      }
+      .eyebrow {
+        font: 700 12px/1.4 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.17em;
+        color: var(--green);
+        margin-bottom: 12px;
+      }
+      h1 {
+        font-size: 44px;
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        margin: 0 0 8px;
+        font-weight: 900;
+      }
+      h1 em {
+        font-style: normal;
+        background: var(--lime);
+        padding: 0 8px;
+        box-decoration-break: clone;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 15px;
+        margin: 0;
+      }
+      .legend {
+        display: flex;
+        gap: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        align-items: center;
+      }
+      .legend span {
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.42);
+        border-radius: 999px;
+        padding: 7px 12px;
+      }
+      .legend .ai {
+        background: var(--dark);
+        color: var(--lime);
+        border-color: var(--dark);
+      }
+      .legend .human {
+        background: #f8e6d9;
+        border-color: #e9b99e;
+        color: #7c351d;
+      }
+      .flow {
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+        position: relative;
+        z-index: 1;
+      }
+      .stage {
+        width: 218px;
+        flex: 0 0 218px;
+        min-height: 592px;
+        background: rgba(255, 255, 255, 0.62);
+        border: 1.5px solid var(--ink);
+        border-radius: 16px;
+        padding: 18px 16px 14px;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 5px 5px 0 rgba(23, 35, 29, 0.12);
+        position: relative;
+      }
+      .stage:nth-child(even) {
+        background: rgba(255, 255, 255, 0.86);
+      }
+      .stage::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 16px;
+        right: 16px;
+        height: 5px;
+        background: var(--lime);
+        border-radius: 0 0 4px 4px;
+      }
+      .stage-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 9px;
+      }
+      .num {
+        font: 800 12px/1 ui-monospace, Consolas, monospace;
+        color: var(--muted);
+        letter-spacing: 0.06em;
+      }
+      .gate {
+        background: #f8e6d9;
+        border: 1px solid #e2b398;
+        color: #7c351d;
+        border-radius: 999px;
+        font: 800 10px/1 ui-monospace, Consolas, monospace;
+        padding: 5px 8px;
+        white-space: nowrap;
+      }
+      .stage h2 {
+        font-size: 20px;
+        line-height: 1.24;
+        letter-spacing: -0.02em;
+        margin: 0 0 4px;
+        min-height: 50px;
+        font-weight: 900;
+      }
+      .stage h2 small {
+        display: block;
+        font: 600 10px/1.4 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.09em;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .label {
+        font: 800 10px/1 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+        margin-bottom: 5px;
+      }
+      .ai-role {
+        background: var(--dark);
+        color: #f0f0e3;
+        border-radius: 10px;
+        padding: 10px 11px 11px;
+        font-size: 12.5px;
+        line-height: 1.55;
+        min-height: 116px;
+      }
+      .ai-role .label {
+        color: var(--lime);
+        margin-bottom: 4px;
+      }
+      .human-box {
+        margin-top: 10px;
+        border: 1px dashed #d09a7e;
+        background: #fbf0e8;
+        border-radius: 10px;
+        padding: 9px 10px;
+        font-size: 12px;
+        line-height: 1.52;
+        min-height: 86px;
+        color: #642f1d;
+      }
+      .human-box .label {
+        color: #9b4b2d;
+        margin-bottom: 3px;
+      }
+      .output {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: #33443b;
+      }
+      .output strong {
+        display: block;
+        font: 800 10px/1.4 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.1em;
+        color: var(--green);
+        margin-bottom: 3px;
+      }
+      .arrow {
+        flex: 0 0 36px;
+        display: grid;
+        place-items: center;
+        font-size: 24px;
+        font-weight: 900;
+        color: var(--ink);
+      }
+      .bottom {
+        margin-top: 24px;
+        display: grid;
+        grid-template-columns: 1.2fr 1fr 1fr;
+        gap: 14px;
+        position: relative;
+        z-index: 1;
+      }
+      .note {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.5);
+        padding: 12px 15px;
+        font-size: 12px;
+        line-height: 1.55;
+        color: #34443b;
+      }
+      .note b {
+        display: block;
+        color: var(--ink);
+        font-size: 12px;
+        margin-bottom: 2px;
+      }
+      .note.accent {
+        background: var(--lime);
+        border-color: var(--ink);
+        color: var(--ink);
+      }
+      .foot {
+        position: absolute;
+        right: 56px;
+        bottom: 16px;
+        font: 700 10px/1 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.12em;
+        color: #7f897f;
+        z-index: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <div class="eyebrow">CAPTIONFIT / AI-NATIVE SOFTWARE ENGINEERING WORKFLOW</div>
+        <h1>把一句想法，走成一条<em>可验收的上线闭环</em></h1>
+        <p class="sub">契约先行 · 小步提交 · CI 门禁 · 证据由工具产生 —— CaptionFit 字幕折行台实践工作流</p>
+      </div>
+      <div class="legend">
+        <span class="ai">AI：扩写 / 实现 / 验证</span>
+        <span class="human">人：定界 / 取舍 / 验收</span>
+      </div>
+    </header>
+
+    <div class="flow">
+      <article class="stage">
+        <div class="stage-head"><span class="num">STAGE 01</span><span class="gate">G1 范围冻结</span></div>
+        <h2>需求分析与契约化<small>REQUIREMENTS → CONTRACT</small></h2>
+        <div class="ai-role">
+          <div class="label">AI 角色</div>
+          追问用户与场景；把“自动切字幕”转成范围、非目标、术语、可读字数口径、GWT 验收标准。
+        </div>
+        <div class="human-box">
+          <div class="label">人类审核 / 决策</div>
+          选定 CaptionFit；确认六参数与纯前端边界；接受“时间预算是启发式，不做语音对齐”。
+        </div>
+        <div class="output"><strong>OUTPUT</strong>Requirements.md · Issue #1/#2/#3/#4 · 追踪矩阵</div>
+      </article>
+      <div class="arrow">→</div>
+
+      <article class="stage">
+        <div class="stage-head"><span class="num">STAGE 02</span><span class="gate">G2 方案冻结</span></div>
+        <h2>原型与设计<small>PROTOTYPE &amp; ARCHITECTURE</small></h2>
+        <div class="ai-role">
+          <div class="label">AI 角色</div>
+          产出工作台线框、分层架构、核心接口；比较折行、时间分配与状态方案，提前列出风险。
+        </div>
+        <div class="human-box">
+          <div class="label">人类审核 / 决策</div>
+          确认不做后端 / 账号 / 语音识别；接受深色剪辑台视觉与“核心纯 TS + 薄 UI”取舍。
+        </div>
+        <div class="output"><strong>OUTPUT</strong>Design.md · 原型 / 架构图 · 任务拆分</div>
+      </article>
+      <div class="arrow">→</div>
+
+      <article class="stage">
+        <div class="stage-head"><span class="num">STAGE 03</span><span class="gate">G3 实现抽查</span></div>
+        <h2>实现与本地协作<small>IMPLEMENT IN VS CODE</small></h2>
+        <div class="ai-role">
+          <div class="label">AI 角色</div>
+          在 VS Code 工作区中读契约与规范；特性分支小步实现核心与 UI；每步说明意图和风险。
+        </div>
+        <div class="human-box">
+          <div class="label">人类审核 / 决策</div>
+          人类掌握目标与验收；可在 VS Code 本地运行和抽查。契约空白时回流需求，不临场猜。
+        </div>
+        <div class="output"><strong>OUTPUT</strong>src/core/* · src/App.tsx · 测试 · Conventional Commits</div>
+      </article>
+      <div class="arrow">→</div>
+
+      <article class="stage">
+        <div class="stage-head"><span class="num">STAGE 04</span><span class="gate">G4 PR 合并确认</span></div>
+        <h2>版本控制与协作<small>GIT / GITHUB PR</small></h2>
+        <div class="ai-role">
+          <div class="label">AI 角色</div>
+          按 Issue 拆分支与提交；起草 PR 体检表、关联 AC、给出真实 AI 贡献比例与人工职责。
+        </div>
+        <div class="human-box">
+          <div class="label">人类审核 / 决策</div>
+          审核 PR 摘要与风险，确认是否合并；AI 自审不得写成“人类独立审查”。rebase 保留规范历史。
+        </div>
+        <div class="output"><strong>OUTPUT</strong>Feature Branch → PR → main · 审查与处理记录</div>
+      </article>
+      <div class="arrow">→</div>
+
+      <article class="stage">
+        <div class="stage-head"><span class="num">STAGE 05</span><span class="gate">G5 测试充分性</span></div>
+        <h2>测试与质量保障<small>TEST &amp; CI GATES</small></h2>
+        <div class="ai-role">
+          <div class="label">AI 角色</div>
+          写单元 / 组件测试与回归用例；CI 每次 push/PR 跑 lint → typecheck → coverage → build。
+        </div>
+        <div class="human-box">
+          <div class="label">人类审核 / 决策</div>
+          判断测试是否真覆盖验收而非只追数字；红灯不合并；缺陷修复要留下可复现回归测试。
+        </div>
+        <div class="output"><strong>OUTPUT</strong>TestReport.md · 覆盖率 · GitHub Actions 绿灯记录</div>
+      </article>
+      <div class="arrow">→</div>
+
+      <article class="stage">
+        <div class="stage-head"><span class="num">STAGE 06</span><span class="gate">G6 上线验收</span></div>
+        <h2>交付与复盘<small>DEPLOY &amp; REFLECT</small></h2>
+        <div class="ai-role">
+          <div class="label">AI 角色</div>
+          Actions 部署 GitHub Pages；整理 README、证据索引、测试报告；把真实缺陷与修复写进反思。
+        </div>
+        <div class="human-box">
+          <div class="label">人类审核 / 决策</div>
+          打开线上 URL 验收闭环；确认真实缺陷、贡献比例和最终报告没有编造。
+        </div>
+        <div class="output"><strong>OUTPUT</strong>Pages URL · README · Reflection.md · Process-Evidence.md</div>
+      </article>
+    </div>
+
+    <div class="bottom">
+      <div class="note accent">
+        <b>契约变更回路</b>
+        行为变化先改需求与 GWT → 先补 / 改测试 → 再改实现 → PR 留痕，不把聊天当唯一事实源。
+      </div>
+      <div class="note">
+        <b>失败回路</b>
+        CI 红灯 / 测试失败 / 线上 404 → 定位根因（不是连着重跑）→ 修复提交 → 同一门禁重验 → 更新文档。
+      </div>
+      <div class="note">
+        <b>证据原则</b>
+        提交、PR、Actions 运行号、覆盖率、线上地址由系统产生；AI 贡献按实际采纳估算，不虚标、不编造事故。
+      </div>
+    </div>
+    <div class="foot">CAPTIONFIT · WORKFLOW v1.0 · 2026-12-27</div>
+  </body>
+</html>
