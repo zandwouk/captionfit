@@ -1,0 +1,64 @@
+{
+  "baseUrl": "http://127.0.0.1:4173/",
+  "browser": "Microsoft Edge (Playwright headless)",
+  "checks": {
+    "initial": {
+      "cues": 10,
+      "risk": 0,
+      "statCues": "10",
+      "averageCps": "4.3字/秒",
+      "endTime": "00:48.0"
+    },
+    "tabs": {
+      "srtStarts": "1\n00:00:00,000 --> 00:00:06,258\n如果你也做过口播视频，一定遇到\n过同一件麻烦事。",
+      "srtChars": 578,
+      "vttStarts": "WEBVTT\n\n00:00:00.000 --> 00:00:06.258\n如果你也做过口播视频",
+      "vttChars": 565
+    },
+    "copy": {
+      "notice": "✓ 已复制 VTT，可粘贴到剪辑软件或字幕编辑器。 ×",
+      "clipboardChars": 565,
+      "matchesPreview": true
+    },
+    "download": {
+      "filename": "captionfit.srt",
+      "bytes": 1000,
+      "matchesPreview": true,
+      "notice": "✓ 已生成 captionfit.srt 下载。 ×"
+    },
+    "import": {
+      "value": "导入第一句。导入第二句。",
+      "source": "TXT\n已载入：browser-import.txt",
+      "notice": "✓ 已导入 browser-import.txt，共 12 个显示字符。 ×"
+    },
+    "warning": {
+      "riskTone": "warn",
+      "banner": "! 发现 1 条提示，可检查后继续导出 第 1 个镜头时长 48.0 秒，超过单屏上限 1 秒。",
+      "warningCues": 1,
+      "statRisk": "1",
+      "singleCueLines": 1
+    },
+    "persistence": {
+      "restoredScript": "导入第一句。导入第二句。",
+      "restoredMaxCps": "1",
+      "restoredMaxCueDuration": "1",
+      "riskTone": "warn"
+    },
+    "reset": {
+      "cues": 10,
+      "maxCps": "7.5",
+      "riskTone": "ok"
+    },
+    "mobile": {
+      "viewport": 390,
+      "scrollWidth": 390,
+      "bodyHeight": 2962,
+      "overflowOffenders": 0,
+      "screenshot": "docs/images/app-mobile.png",
+      "srtTabChars": 578
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "status": "passed"
+}

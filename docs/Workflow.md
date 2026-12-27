@@ -91,8 +91,7 @@ flowchart LR
 | 需求契约 | `docs/Requirements.md`、Issue #2、Issue #3/#4 的 GWT |
 | 原型与设计 | `docs/Design.md`、`docs/images/prototype.png`、`docs/images/architecture.png` |
 | 实现与规范 | `src/core/*`、`src/App.tsx`、`prompt_contract.md`、`.vscode/` |
-| 版本控制 | `main` 上 Conventional Commits、特性分支、PR #1–#4（详见 `docs/Process-Evidence.md`） |
+| 版本控制 | `main` 上 Conventional Commits、特性分支、PR #7–#11（详见 `docs/Process-Evidence.md`） |
 | 测试与 CI | `src/**/*.test.ts(x)`、`.github/workflows/ci.yml`、`docs/TestReport.md` |
 | 交付上线 | `.github/workflows/deploy.yml`、README 在线地址、Pages 运行记录 |
 | 复盘 | `docs/Reflection.md`、`docs/AI-Collaboration-Log.md`、`docs/Review.md` |
-
