@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>CaptionFit 系统架构</title>
+    <style>
+      :root {
+        --paper: #f2eee2;
+        --ink: #17231d;
+        --muted: #637066;
+        --line: #c8c3b2;
+        --lime: #c9e84f;
+        --dark: #17231d;
+        --dark2: #233128;
+        --orange: #e36b3d;
+        --cream: #fffdf5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1600px;
+        height: 1000px;
+        overflow: hidden;
+      }
+      body {
+        padding: 44px 56px 34px;
+        color: var(--ink);
+        font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+        background:
+          radial-gradient(circle at 90% 5%, rgba(201, 232, 79, 0.26), transparent 30%),
+          linear-gradient(rgba(23, 35, 29, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(23, 35, 29, 0.04) 1px, transparent 1px),
+          var(--paper);
+        background-size:
+          auto,
+          32px 32px,
+          32px 32px,
+          auto;
+      }
+      header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 22px;
+      }
+      .eyebrow {
+        font: 800 12px/1.4 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.17em;
+        color: #2f6b4f;
+        margin-bottom: 10px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 42px;
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+        font-weight: 900;
+      }
+      h1 em {
+        font-style: normal;
+        background: var(--lime);
+        padding: 0 8px;
+      }
+      .sub {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .tag {
+        border: 1px solid var(--ink);
+        border-radius: 999px;
+        padding: 8px 14px;
+        font: 800 11px/1 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.08em;
+        background: var(--cream);
+        box-shadow: 3px 3px 0 rgba(23, 35, 29, 0.14);
+        white-space: nowrap;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.57fr 0.66fr;
+        gap: 18px;
+        height: 604px;
+      }
+      .browser {
+        border: 1.5px solid var(--ink);
+        background: rgba(255, 253, 245, 0.86);
+        border-radius: 16px;
+        box-shadow: 5px 5px 0 rgba(23, 35, 29, 0.12);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .chrome {
+        height: 40px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-bottom: 1px solid var(--line);
+        padding: 0 16px;
+        background: #ebe5d5;
+        font: 700 11px/1 ui-monospace, Consolas, monospace;
+        color: #526057;
+      }
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #c6c0af;
+      }
+      .dot.on {
+        background: var(--orange);
+      }
+      .chrome span {
+        margin-left: 8px;
+      }
+      .browser-body {
+        padding: 18px 20px 16px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        gap: 10px;
+      }
+      .layer {
+        border-radius: 12px;
+        padding: 13px 14px 14px;
+      }
+      .layer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 9px;
+      }
+      .layer-title {
+        font-size: 16px;
+        font-weight: 900;
+        letter-spacing: -0.01em;
+      }
+      .layer-sub {
+        font: 700 10px/1.3 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.08em;
+        opacity: 0.68;
+      }
+      .ui {
+        background: #fff8e8;
+        border: 1px solid #d3c9ac;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .chip {
+        border: 1px solid #cfc6ad;
+        border-radius: 7px;
+        background: #fffdf7;
+        padding: 7px 10px;
+        font-size: 12px;
+        line-height: 1;
+        font-weight: 700;
+        color: #34443b;
+      }
+      .chip b {
+        font: 800 9px/1 ui-monospace, Consolas, monospace;
+        color: #a55331;
+        margin-right: 5px;
+      }
+      .ui-note {
+        margin-top: 9px;
+        font-size: 11px;
+        color: #677269;
+        font-family: ui-monospace, Consolas, monospace;
+      }
+      .connector {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 22px;
+        padding-left: 14px;
+        font: 800 10px/1 ui-monospace, Consolas, monospace;
+        color: #516158;
+        letter-spacing: 0.03em;
+      }
+      .connector::before {
+        content: '';
+        width: 2px;
+        height: 22px;
+        background: var(--ink);
+        display: inline-block;
+      }
+      .connector::after {
+        content: '▼';
+        font-size: 8px;
+        margin-left: -11px;
+        position: absolute;
+        transform: translateY(9px);
+        color: var(--ink);
+      }
+      .connector span {
+        margin-left: 2px;
+      }
+      .core {
+        background: var(--dark);
+        color: #f1f1e3;
+        border: 1.5px solid var(--dark);
+        flex: 1;
+      }
+      .core .layer-title {
+        color: var(--lime);
+      }
+      .core-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      .mod {
+        background: var(--dark2);
+        border: 1px solid #405247;
+        border-radius: 9px;
+        padding: 9px 10px;
+        min-height: 92px;
+      }
+      .mod b {
+        display: block;
+        color: var(--lime);
+        font: 800 11px/1.2 ui-monospace, Consolas, monospace;
+        margin-bottom: 5px;
+      }
+      .mod span {
+        display: block;
+        font-size: 11px;
+        line-height: 1.5;
+        color: #cdd5cc;
+      }
+      .dataflow {
+        margin-top: 13px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 11px;
+        border: 1px dashed #53675a;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.025);
+        font-size: 11px;
+        color: #dfe5db;
+      }
+      .dataflow b {
+        color: var(--lime);
+        font: 800 9px/1 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.08em;
+        margin-right: 3px;
+      }
+      .dataflow i {
+        font-style: normal;
+        color: #7f9385;
+        font-weight: 800;
+      }
+      .core-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+        padding-top: 11px;
+        color: #93a397;
+        font: 600 10px/1.4 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.02em;
+      }
+      .core-foot span:last-child {
+        color: var(--lime);
+        letter-spacing: 0.08em;
+      }
+      .runtime {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 11px;
+        color: #58665d;
+        margin-top: 2px;
+      }
+      .runtime b {
+        font: 800 10px/1 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.08em;
+        color: #2f6b4f;
+      }
+      .runtime span {
+        background: #e9e4d3;
+        border-radius: 6px;
+        padding: 5px 8px;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 10px;
+      }
+      .side {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .card {
+        border: 1.5px solid var(--ink);
+        border-radius: 14px;
+        padding: 16px 17px;
+        background: rgba(255, 253, 245, 0.88);
+        box-shadow: 4px 4px 0 rgba(23, 35, 29, 0.1);
+      }
+      .card.dark {
+        background: var(--dark);
+        color: #f1f1e3;
+        box-shadow: 4px 4px 0 rgba(23, 35, 29, 0.2);
+      }
+      .card h3 {
+        margin: 0 0 4px;
+        font-size: 16px;
+        letter-spacing: -0.01em;
+      }
+      .card .kicker {
+        font: 800 9px/1.3 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.12em;
+        color: #2f6b4f;
+        margin-bottom: 9px;
+      }
+      .card.dark .kicker {
+        color: var(--lime);
+      }
+      .card p {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.6;
+        color: #5b675e;
+      }
+      .card.dark p {
+        color: #c9d3c9;
+      }
+      .file {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px dashed #c8c3b2;
+        padding: 8px 0;
+        font-size: 12px;
+      }
+      .file:last-of-type {
+        border-bottom: 0;
+      }
+      .file code {
+        font: 700 11px/1.2 ui-monospace, Consolas, monospace;
+        color: var(--ink);
+      }
+      .file span {
+        font-size: 10px;
+        color: #6e786f;
+      }
+      .boundary {
+        background: #fbe8dc;
+        border-color: #d9a78e;
+        color: #6b321d;
+      }
+      .boundary h3 {
+        font-size: 14px;
+      }
+      .boundary .kicker {
+        color: #a44d2c;
+      }
+      .boundary p {
+        color: #7e442e;
+      }
+      .neg {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      .neg span {
+        border: 1px solid #dca88e;
+        border-radius: 999px;
+        padding: 4px 7px;
+        font-size: 10px;
+        font-weight: 700;
+        background: #fff8f2;
+      }
+      .pipeline {
+        margin-top: 18px;
+        height: 182px;
+        border: 1.5px solid var(--ink);
+        border-radius: 16px;
+        background: var(--dark);
+        color: #f1f1e3;
+        padding: 15px 20px 14px;
+        box-shadow: 5px 5px 0 rgba(23, 35, 29, 0.14);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .pipe-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .pipe-title {
+        font-size: 16px;
+        font-weight: 900;
+      }
+      .pipe-title span {
+        color: var(--lime);
+        font: 800 10px/1 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.11em;
+        margin-right: 10px;
+      }
+      .pipe-sub {
+        font: 600 10px/1 ui-monospace, Consolas, monospace;
+        color: #aab6ab;
+        letter-spacing: 0.05em;
+      }
+      .pipe-steps {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .pipe-step {
+        flex: 1;
+        background: var(--dark2);
+        border: 1px solid #4b5d51;
+        border-radius: 10px;
+        padding: 10px 11px;
+        min-height: 72px;
+      }
+      .pipe-step b {
+        display: block;
+        color: var(--lime);
+        font: 800 9px/1.2 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.07em;
+        margin-bottom: 5px;
+      }
+      .pipe-step span {
+        display: block;
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: #e1e6dc;
+      }
+      .pipe-step small {
+        display: block;
+        font: 600 9px/1.3 ui-monospace, Consolas, monospace;
+        color: #9dab9f;
+        margin-top: 4px;
+      }
+      .pipe-step.lime {
+        background: var(--lime);
+        border-color: var(--lime);
+      }
+      .pipe-step.lime b,
+      .pipe-step.lime span,
+      .pipe-step.lime small {
+        color: var(--ink);
+      }
+      .pipe-arrow {
+        font-weight: 900;
+        font-size: 18px;
+        color: var(--lime);
+        flex: 0 0 18px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <div class="eyebrow">CAPTIONFIT / SYSTEM ARCHITECTURE</div>
+        <h1>轻量三层，边界<em>可验证</em></h1>
+        <p class="sub">没有后端、没有外部 AI：复杂逻辑放进纯 TypeScript 核心，UI 只做状态与展示，交付由 Actions 闭环。</p>
+      </div>
+      <div class="tag">STATIC SPA · CLIENT-SIDE ONLY</div>
+    </header>
+
+    <div class="grid">
+      <section class="browser">
+        <div class="chrome">
+          <i class="dot on"></i><i class="dot"></i><i class="dot"></i>
+          <span>captionfit / GitHub Pages 静态站点</span>
+        </div>
+        <div class="browser-body">
+          <div class="layer ui">
+            <div class="layer-head">
+              <div class="layer-title">React 工作台 UI</div>
+              <div class="layer-sub">src/App.tsx · 状态 / 交互 / 展示</div>
+            </div>
+            <div class="chips">
+              <div class="chip"><b>01</b>文稿输入 · 导入 TXT · 示例</div>
+              <div class="chip"><b>02</b>六参数面板</div>
+              <div class="chip"><b>03</b>统计卡 + 风险提示</div>
+              <div class="chip"><b>04</b>分镜列表</div>
+              <div class="chip"><b>05</b>预览 / SRT / VTT · 复制 / 下载</div>
+            </div>
+            <div class="ui-note">script · options · activeTab · notice　→　useMemo 派生 result / srt / vtt　→　useEffect 自动存草稿</div>
+          </div>
+
+          <div class="connector"><span>rawText + CaptionOptions　·　调用 buildSubtitles(rawText, options)</span></div>
+
+          <div class="layer core">
+            <div class="layer-head">
+              <div class="layer-title">src/core · 纯 TypeScript 引擎</div>
+              <div class="layer-sub">NO REACT · NO DOM · HIGH TESTABILITY</div>
+            </div>
+            <div class="core-grid">
+              <div class="mod">
+                <b>text.ts</b>
+                <span>规范化<br />可读 / 显示口径<br />分句分读<br />中文禁则 + DP 折行</span>
+              </div>
+              <div class="mod">
+                <b>caption.ts</b>
+                <span>buildSubtitles<br />镜头打包<br />不跨段 / 长句切分<br />问题诊断 + 统计</span>
+              </div>
+              <div class="mod">
+                <b>timing.ts</b>
+                <span>最大余数法分时<br />段间停顿<br />CPS / 单屏警告<br />SRT / VTT 时间</span>
+              </div>
+              <div class="mod">
+                <b>export.ts</b>
+                <span>toSrt(cues)<br />toVtt(cues)<br />多行保序<br />空结果合法</span>
+              </div>
+            </div>
+            <div class="dataflow">
+              <b>PIPELINE</b>
+              <span>rawText</span><i>→</i>
+              <span>规范化 / 分句 / 分读</span><i>→</i>
+              <span>DP 折行 + 镜头打包</span><i>→</i>
+              <span>最大余数分时</span><i>→</i>
+              <span>诊断与统计</span><i>→</i>
+              <span>结果 / SRT / VTT</span>
+            </div>
+            <div class="core-foot">
+              <span>确定性纯函数 · 输入不可变 · 无隐藏 I/O · 不依赖浏览器全局对象</span>
+              <span>TESTABLE BY DESIGN</span>
+            </div>
+          </div>
+
+          <div class="runtime">
+            <b>浏览器能力边界</b>
+            <span>Clipboard API</span>
+            <span>Blob + URL.createObjectURL</span>
+            <span>File.text()</span>
+            <span>localStorage</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <div class="card">
+          <div class="kicker">PERSISTENCE / 草稿</div>
+          <h3>本地自动保存</h3>
+          <p><code>captionfit:draft:v1</code> 保存文稿与参数；读取时校验结构，损坏或不可用则回退示例，不阻塞使用。</p>
+        </div>
+        <div class="card">
+          <div class="kicker">OUTPUT / 用户拿到什么</div>
+          <h3>可导入的字幕文件</h3>
+          <div class="file"><code>captionfit.srt</code><span>SubRip · HH:MM:SS,mmm</span></div>
+          <div class="file"><code>captionfit.vtt</code><span>WebVTT · HH:MM:SS.mmm</span></div>
+          <div class="file"><code>分镜预览</code><span>逐条时间 / CPS / 风险</span></div>
+        </div>
+        <div class="card boundary">
+          <div class="kicker">TRUST BOUNDARY / 明确不做</div>
+          <h3>文稿不离开浏览器</h3>
+          <p>无业务网络请求、无账号、无遥测；时间轴是按可读字数的预算，不是语音对齐。</p>
+          <div class="neg"><span>× 后端</span><span>× 上传</span><span>× AI / TTS API</span><span>× 帧级对齐</span></div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="pipeline">
+      <div class="pipe-head">
+        <div class="pipe-title"><span>DELIVERY PIPELINE</span>从提交到线上，每一步可追溯</div>
+        <div class="pipe-sub">feature branch / PR / main push trigger</div>
+      </div>
+      <div class="pipe-steps">
+        <div class="pipe-step">
+          <b>01 · GITHUB</b>
+          <span>Issue 契约 → 特性分支 → Conventional Commits</span>
+          <small>feature/* · small commits</small>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step">
+          <b>02 · PULL REQUEST</b>
+          <span>关联 Issue · 验收证据 · AI 贡献比例 · 人工确认</span>
+          <small>ci.yml 在 PR / main 触发</small>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step">
+          <b>03 · CI QUALITY GATES</b>
+          <span>lint → typecheck → test:coverage（阈值）→ build</span>
+          <small>上传 coverage-report / dist 工件</small>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step">
+          <b>04 · DEPLOY</b>
+          <span>deploy.yml 仅 main / 手动：构建 → 上传 Pages 工件</span>
+          <small>deploy-pages · 权限最小化</small>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step lime">
+          <b>05 · LIVE</b>
+          <span>zandwouk.github.io/captionfit/</span>
+          <small>线上走查 → 证据索引 → 复盘</small>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
