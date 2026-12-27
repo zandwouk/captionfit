@@ -140,7 +140,7 @@
 | AC-19 | CI / Deploy 工作流真实运行 | Actions 运行 URL、Pages URL、README 徽章 |
 | AC-20 | `docs/Process-Evidence.md` 逐项对账 | 真实 `git log` / PR / Actions 链接 |
 
-> 说明：测试文件名与编号在最终测试落地后由 `docs/TestReport.md` 给出实际用例数量与运行结果；若测试拆分调整，同步更新本矩阵。
+> 最终实测（2026-12-27）：6 个测试文件 / **81 条测试全部通过**；statements 97.65% / branches 90.88% / functions 98.95% / lines 98.03%；真实浏览器本地与线上 QA 均通过。详见 [`TestReport.md`](TestReport.md) 与 [`process/pages-qa.json`](process/pages-qa.json)。本矩阵中的 AC 编号与测试文件保持一一对应。
 
 ## 9. 风险与假设
 

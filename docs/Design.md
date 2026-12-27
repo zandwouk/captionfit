@@ -253,7 +253,7 @@ VTT：首行 `WEBVTT`，空行后逐条 `HH:MM:SS.mmm --> HH:MM:SS.mmm`，不使
 - **人工功能走查**：真实浏览器中导入、复制、下载、刷新恢复、移动端视口、线上 Pages。
 - **CI**：每次 push/PR 执行 lint → typecheck → test:coverage → build；覆盖率阈值写入 Vitest。
 
-实际结果见 [`TestReport.md`](TestReport.md)。
+实际结果（2026-12-27）：6 个测试文件 / **81 条测试全部通过**，覆盖率 97.65% statements / 90.88% branches / 98.95% functions / 98.03% lines；桌面与 390px 真实浏览器 QA 通过。截图见 [`app-desktop.png`](images/app-desktop.png)、[`app-mobile.png`](images/app-mobile.png)；详见 [`TestReport.md`](TestReport.md)。
 
 ## 8. 后续可演进方向（非 MVP）
 

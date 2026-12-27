@@ -1,0 +1,32 @@
+{
+  "url": "https://zandwouk.github.io/captionfit/",
+  "browser": "Microsoft Edge (Playwright headless)",
+  "checks": {
+    "desktop": {
+      "httpStatus": 200,
+      "title": "CaptionFit 字幕折行台",
+      "cues": 10,
+      "risk": 0,
+      "headline": "把口播稿，切成能直接进剪辑软件的字幕。"
+    },
+    "liveWorkflow": {
+      "srtPreviewChars": 578,
+      "clipboardMatchesPreview": true,
+      "downloadFilename": "captionfit.srt",
+      "downloadMatchesPreview": true,
+      "downloadBytes": 1000,
+      "vttPreviewChars": 565
+    },
+    "mobile": {
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "bodyHeight": 2962
+    }
+  },
+  "badResponses": [],
+  "requestFailures": [],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "status": "passed",
+  "verifiedAt": "2026-12-27T04:19:51.564Z"
+}
