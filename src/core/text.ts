@@ -123,7 +123,7 @@ function tokenizeUnits(text: string): WrapUnit[] {
     if (isAsciiQuote) {
       const previous = chars[index - 1] ?? '';
       const opening =
-        index === 0 || /[\s(\[{（【《「『“‘]/u.test(previous);
+        index === 0 || /[\s({\x5B（【《「『“‘]/u.test(previous);
       if (opening) {
         prefix += char;
         index += 1;

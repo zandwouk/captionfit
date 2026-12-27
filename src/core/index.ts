@@ -21,6 +21,7 @@ export {
   saveDraft,
   STORAGE_KEY,
 } from './storage';
+export type { CaptionDraft, StorageLike } from './storage';
 export type {
   CaptionCue,
   CaptionIssue,
@@ -31,4 +32,3 @@ export type {
   IssueSeverity,
 } from './types';
 export { DEFAULT_OPTIONS } from './types';
-
